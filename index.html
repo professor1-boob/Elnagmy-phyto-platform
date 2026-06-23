@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elnagmy Phyto Platform</title>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #07111f;
+  --surface: #0e1e32;
+  --card: #132844;
+  --card-hover: #1a3558;
+  --border: #1e3a60;
+  --primary: #00c9a0;
+  --primary-dim: rgba(0,201,160,0.13);
+  --secondary: #f5a623;
+  --secondary-dim: rgba(245,166,35,0.13);
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --text: #dce9f5;
+  --text-muted: #6a8faf;
+  --text-dim: #3a5f80;
+  --shadow: 0 6px 30px rgba(0,0,0,0.5);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.22s ease;
+  --font-serif: Georgia,'Times New Roman',serif;
+  --font-mono: 'Courier New',Courier,monospace;
+  --font-sans: Tahoma,'Segoe UI',Arial,sans-serif;
+  --header-h: 120px;
+}
+[data-theme="light"] {
+  --bg: #eef5f0;
+  --surface: #ffffff;
+  --card: #f5fbf8;
+  --card-hover: #e8f4ee;
+  --border: #c4ddd0;
+  --primary: #009a7a;
+  --primary-dim: rgba(0,154,122,0.1);
+  --secondary: #d4851a;
+  --secondary-dim: rgba(212,133,26,0.1);
+  --text: #0e2a1e;
+  --text-muted: #3d7060;
+  --text-dim: #8aad99;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:15px}
+body{background:var(--bg);color:var(--text);font-family:var(--font-serif);line-height:1.65;min-height:100vh;transition:background var(--transition),color var(--transition)}
+[dir="rtl"]{font-family:var(--font-sans)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+h1,h2,h3,h4,h5{line-height:1.3;color:var(--text)}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ===== APP LAYOUT ===== */
+.app-wrap{display:flex;flex-direction:column;min-height:100vh}
+
+/* ===== HEADER ===== */
+.app-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;box-shadow:var(--shadow)}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;gap:12px}
+.logo-area{display:flex;align-items:center;gap:13px;min-width:0}
+.logo-icon{width:46px;height:46px;background:linear-gradient(135deg,var(--primary) 0%,#006644 100%);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 0 16px rgba(0,201,160,0.3)}
+.app-title{font-size:1.15rem;font-weight:bold;color:var(--primary);letter-spacing:-0.3px;white-space:nowrap}
+.app-subtitle{font-size:0.66rem;color:var(--text-muted);line-height:1.3;max-width:340px}
+.hcontrols{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.hbtn{background:var(--card);border:1px solid var(--border);color:var(--text-muted);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:0.78rem;display:inline-flex;align-items:center;gap:5px;transition:all var(--transition);white-space:nowrap;font-family:var(--font-serif)}
+.hbtn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-dim)}
+.hamburger{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:4px 8px}
+
+/* ===== NAV ===== */
+.app-nav{display:flex;overflow-x:auto;padding:0 14px;background:var(--surface);scrollbar-width:none}
+.app-nav::-webkit-scrollbar{display:none}
+.nav-item{padding:9px 16px;font-size:0.82rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-muted);transition:all var(--transition);white-space:nowrap;display:flex;align-items:center;gap:5px;user-select:none}
+.nav-item:hover{color:var(--text)}
+.nav-item.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* ===== MAIN ===== */
+.app-main{flex:1;padding:22px;max-width:1380px;margin:0 auto;width:100%}
+
+/* ===== PAGES ===== */
+.page{display:none;animation:fadeIn 0.28s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== CARDS ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:border-color var(--transition),box-shadow var(--transition)}
+.card:hover{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary-dim)}
+
+/* ===== GRIDS ===== */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:960px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g4,.g3,.g2{grid-template-columns:1fr}.app-main{padding:14px}.header-top{padding:10px 14px}.app-title{font-size:0.95rem}.app-subtitle{display:none}}
+
+/* ===== STAT CARDS ===== */
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;flex-direction:column;gap:6px;transition:all var(--transition);cursor:pointer;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--secondary))}
+.stat-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+.stat-icon{font-size:26px;line-height:1}
+.stat-value{font-size:2.1rem;font-weight:bold;font-family:var(--font-mono);color:var(--primary)}
+.stat-label{font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px}
+
+/* ===== SECTION HEADER ===== */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.sec-title{font-size:1.25rem;display:flex;align-items:center;gap:9px}
+.sec-title small{font-size:0.75rem;color:var(--text-muted);font-weight:normal}
+
+/* ===== SEARCH ===== */
+.search-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:9px 16px;display:flex;align-items:center;gap:10px;transition:border-color var(--transition)}
+.search-wrap:focus-within{border-color:var(--primary)}
+.search-icon{color:var(--text-dim);font-size:16px;flex-shrink:0}
+.search-input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:0.92rem;font-family:var(--font-serif)}
+.search-input::placeholder{color:var(--text-dim)}
+
+/* ===== BUTTONS ===== */
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:0.84rem;font-family:var(--font-serif);transition:all var(--transition);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-secondary{background:var(--secondary);color:#fff}
+.btn-secondary:hover{filter:brightness(1.1)}
+.btn-outline{background:transparent;border:1px solid var(--primary);color:var(--primary)}
+.btn-outline:hover{background:var(--primary-dim)}
+.btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--text-muted)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:5px 12px;font-size:0.78rem}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;padding:2px 9px;border-radius:100px;font-size:0.68rem;font-weight:bold;letter-spacing:0.4px;text-transform:uppercase}
+.badge-green{background:rgba(34,197,94,.18);color:#22c55e}
+.badge-amber{background:rgba(245,158,11,.18);color:#f59e0b}
+.badge-red{background:rgba(239,68,68,.18);color:#ef4444}
+.badge-blue{background:rgba(59,130,246,.18);color:#3b82f6}
+.badge-teal{background:var(--primary-dim);color:var(--primary)}
+.badge-gold{background:var(--secondary-dim);color:var(--secondary)}
+
+/* ===== FORMS ===== */
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:0.76rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px}
+.form-control{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 13px;font-size:0.9rem;font-family:var(--font-serif);transition:border-color var(--transition);outline:none;width:100%}
+.form-control:focus{border-color:var(--primary)}
+select.form-control{cursor:pointer}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.tab-btn{padding:9px 18px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-muted);cursor:pointer;font-size:0.84rem;font-family:var(--font-serif);transition:all var(--transition);margin-bottom:-1px}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-pane{display:none}
+.tab-pane.active{display:block;animation:fadeIn 0.22s ease}
+
+/* ===== TABLE ===== */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table.dtbl{width:100%;border-collapse:collapse;font-size:0.84rem}
+.dtbl th{background:var(--surface);padding:11px 14px;text-align:left;color:var(--text-muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.dtbl td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.04)}
+[data-theme="light"] .dtbl td{border-bottom:1px solid var(--border)}
+.dtbl tr:hover td{background:var(--primary-dim)}
+.dtbl tr:last-child td{border-bottom:none}
+[dir="rtl"] .dtbl th,[dir="rtl"] .dtbl td{text-align:right}
+
+/* ===== RESULT ===== */
+.result-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:14px}
+.result-value{font-size:2rem;font-family:var(--font-mono);color:var(--primary);font-weight:bold}
+.result-unit{font-size:0.85rem;color:var(--text-muted);margin-left:4px}
+.formula-box{background:rgba(0,0,0,.28);border-left:3px solid var(--primary);padding:11px 14px;border-radius:0 8px 8px 0;font-family:var(--font-mono);font-size:0.82rem;color:var(--text-muted);margin:11px 0;white-space:pre-wrap}
+[data-theme="light"] .formula-box{background:rgba(0,0,0,.05)}
+
+/* ===== FILTER CHIPS ===== */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:4px 13px;border-radius:100px;font-size:0.76rem;cursor:pointer;border:1px solid var(--border);color:var(--text-muted);background:var(--card);transition:all var(--transition)}
+.chip:hover,.chip.active{border-color:var(--primary);color:var(--primary);background:var(--primary-dim)}
+
+/* ===== ENTRY CARDS ===== */
+.entry-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all var(--transition);margin-bottom:7px}
+.entry-card:hover{border-color:var(--primary);transform:translateX(4px);background:var(--card-hover)}
+[dir="rtl"] .entry-card:hover{transform:translateX(-4px)}
+.eicon{width:42px;height:42px;border-radius:10px;background:var(--primary-dim);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.einfo{flex:1;min-width:0}
+.ename{font-weight:bold;font-size:0.92rem}
+.esci{font-size:0.74rem;color:var(--text-muted);font-style:italic}
+.ebadges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+
+/* ===== DETAIL ===== */
+.detail-header{background:linear-gradient(135deg,var(--card) 0%,var(--surface) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px;display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.dh-icon{width:68px;height:68px;border-radius:14px;background:var(--primary-dim);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;border:1px solid var(--border)}
+.dh-info{flex:1}
+.dh-name{font-size:1.5rem;margin-bottom:4px}
+.dh-sci{font-style:italic;color:var(--text-muted);font-size:0.9rem;margin-bottom:8px}
+.dh-badges{display:flex;gap:6px;flex-wrap:wrap}
+.d-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.d-grid{grid-template-columns:1fr}}
+.d-sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.d-sec h4{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--secondary);margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.d-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);gap:10px;font-size:0.84rem}
+[data-theme="light"] .d-row{border-bottom-color:var(--border)}
+.d-row:last-child{border-bottom:none}
+.d-key{color:var(--text-muted);flex-shrink:0}
+.d-val{text-align:right;font-family:var(--font-mono);font-size:0.8rem}
+[dir="rtl"] .d-val{text-align:left}
+.compounds-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cmp-tag{padding:3px 10px;border-radius:6px;background:var(--secondary-dim);color:var(--secondary);font-size:0.74rem;font-family:var(--font-mono)}
+
+/* ===== EVALUATOR ===== */
+.eval-score-box{text-align:center;padding:20px}
+.score-ring{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto 12px;font-family:var(--font-mono);border:6px solid var(--border)}
+.score-ring.optimal{border-color:var(--success);box-shadow:0 0 24px rgba(34,197,94,.3)}
+.score-ring.underdose{border-color:var(--warning);box-shadow:0 0 24px rgba(245,158,11,.3)}
+.score-ring.overdose{border-color:var(--danger);box-shadow:0 0 24px rgba(239,68,68,.3)}
+.score-num{font-size:1.9rem;font-weight:bold}
+.score-lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.5px}
+.prog-bar{background:var(--border);border-radius:100px;height:8px;overflow:hidden;margin:6px 0}
+.prog-fill{height:100%;border-radius:100px;transition:width .6s ease}
+
+/* ===== ALERTS ===== */
+.alert{padding:11px 14px;border-radius:8px;font-size:0.84rem;display:flex;gap:9px;align-items:flex-start;margin-bottom:10px}
+.alert-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);color:#93c5fd}
+.alert-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.alert-warning{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+.alert-danger{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+
+/* ===== REGULATION CARDS ===== */
+.reg-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:14px}
+.reg-card h3{color:var(--secondary);margin-bottom:10px;display:flex;align-items:center;gap:9px;font-size:1.1rem}
+.reg-card p{color:var(--text-muted);font-size:0.88rem;line-height:1.7;margin-bottom:10px}
+.reg-card ul{color:var(--text-muted);font-size:0.84rem;padding-left:18px}
+[dir="rtl"] .reg-card ul{padding-left:0;padding-right:18px}
+.reg-card li{margin-bottom:4px}
+
+/* ===== COMPOUND CARDS ===== */
+.cmp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;transition:border-color var(--transition)}
+.cmp-card:hover{border-color:var(--secondary)}
+.cmp-name{font-weight:bold;color:var(--secondary);font-size:0.95rem}
+.cmp-cas{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);margin-bottom:6px}
+.cmp-row{display:flex;justify-content:space-between;font-size:0.78rem;padding:3px 0;color:var(--text-muted)}
+.cmp-row span:last-child{color:var(--text);font-family:var(--font-mono);font-size:0.75rem}
+
+/* ===== REPORT PREVIEW ===== */
+.report-preview{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;font-family:var(--font-serif)}
+.rpt-header{text-align:center;border-bottom:2px solid var(--primary);padding-bottom:16px;margin-bottom:20px}
+.rpt-logo{font-size:36px;margin-bottom:6px}
+.rpt-title{font-size:1.3rem;color:var(--primary);font-weight:bold}
+.rpt-subtitle{font-size:0.78rem;color:var(--text-muted)}
+.rpt-section{margin-bottom:18px}
+.rpt-section h4{font-size:0.8rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--secondary);border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:10px}
+.rpt-row{display:flex;justify-content:space-between;font-size:0.84rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+[data-theme="light"] .rpt-row{border-bottom-color:var(--border)}
+.rpt-footer{text-align:center;font-size:0.74rem;color:var(--text-dim);border-top:1px solid var(--border);padding-top:14px;margin-top:20px}
+
+/* ===== BACK BUTTON ===== */
+.back-btn{display:inline-flex;align-items:center;gap:7px;color:var(--text-muted);cursor:pointer;font-size:0.84rem;margin-bottom:18px;padding:5px 0;border:none;background:none;font-family:var(--font-serif);transition:color var(--transition)}
+.back-btn:hover{color:var(--primary)}
+
+/* ===== MISC ===== */
+.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
+.no-results{text-align:center;padding:44px 20px;color:var(--text-muted)}
+.no-results .nr-icon{font-size:44px;display:block;margin-bottom:10px}
+.web-search-btns{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
+.web-search-btns.visible{display:flex}
+.search-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px;gap:3px}
+.stog-opt{padding:5px 13px;border-radius:6px;cursor:pointer;font-size:0.78rem;color:var(--text-muted);transition:all var(--transition)}
+.stog-opt.active{background:var(--primary);color:#fff}
+.recent-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:100px;background:var(--card);border:1px solid var(--border);font-size:0.76rem;color:var(--text-muted);cursor:pointer;transition:all var(--transition)}
+.recent-tag:hover{border-color:var(--primary);color:var(--primary)}
+.quick-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.info-banner{background:linear-gradient(135deg,rgba(0,201,160,.08),rgba(245,166,35,.08));border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px;text-align:center}
+.info-banner h3{color:var(--primary);margin-bottom:6px}
+.info-banner p{color:var(--text-muted);font-size:0.86rem}
+span.highlight{color:var(--primary)}
+span.highlight-gold{color:var(--secondary)}
+.dose-display{background:var(--primary-dim);border:1px solid rgba(0,201,160,.3);border-radius:10px;padding:14px 18px;margin:6px 0;display:flex;justify-content:space-between;align-items:center}
+.dose-number{font-family:var(--font-mono);font-size:1.5rem;font-weight:bold;color:var(--primary)}
+.dose-label{font-size:0.76rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px}
+
+/* ===== FOOTER ===== */
+.app-footer{background:var(--surface);border-top:1px solid var(--border);padding:18px 22px;text-align:center}
+.footer-title{color:var(--primary);font-size:0.92rem;margin-bottom:3px}
+.footer-ver{font-size:0.71rem;color:var(--text-dim);margin-bottom:8px}
+.footer-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.footer-links a{font-size:0.76rem;color:var(--text-muted)}
+.footer-links a:hover{color:var(--primary)}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+  .hamburger{display:block}
+  .app-nav{display:none;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);z-index:99;padding:6px 0}
+  .app-nav.open{display:flex}
+  .nav-item{border-bottom:none;border-left:2px solid transparent;padding:11px 18px}
+  .nav-item.active{border-left-color:var(--primary);border-bottom-color:transparent}
+  [dir="rtl"] .nav-item{border-left:none;border-right:2px solid transparent}
+  [dir="rtl"] .nav-item.active{border-right-color:var(--primary)}
+}
+
+/* ===== PRINT ===== */
+@media print{
+  .app-header,.app-nav,.app-footer,.no-print{display:none!important}
+  .app-main{padding:0;max-width:100%}
+  body{background:#fff;color:#000}
+  .card,.reg-card,.d-sec{break-inside:avoid}
+  a{color:#000}
+  .result-value,.dose-number{color:#000}
+  .formula-box{background:#f0f0f0;border-color:#999}
+}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+
+<!-- ===== HEADER ===== -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="logo-area">
+      <div class="logo-icon">🌿</div>
+      <div>
+        <div class="app-title" id="appTitle">Elnagmy Phyto Platform</div>
+        <div class="app-subtitle" id="appSubtitle">AI Platform for Essential Oils, Botanical Extracts and Phytogenic Feed Additives</div>
+      </div>
+    </div>
+    <div class="hcontrols">
+      <button class="hbtn" id="langBtn" onclick="toggleLang()">🌐 العربية</button>
+      <button class="hbtn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+  <nav class="app-nav" id="appNav">
+    <div class="nav-item active" onclick="navigate('dashboard')" data-page="dashboard">📊 <span data-i18n="nav.dashboard">Dashboard</span></div>
+    <div class="nav-item" onclick="navigate('database')" data-page="database">🗄️ <span data-i18n="nav.database">Database</span></div>
+    <div class="nav-item" onclick="navigate('calculator')" data-page="calculator">🧮 <span data-i18n="nav.calculator">Dosage Calculator</span></div>
+    <div class="nav-item" onclick="navigate('evaluator')" data-page="evaluator">⚖️ <span data-i18n="nav.evaluator">Product Evaluator</span></div>
+    <div class="nav-item" onclick="navigate('regulations')" data-page="regulations">📋 <span data-i18n="nav.regulations">Regulations</span></div>
+    <div class="nav-item" onclick="navigate('references')" data-page="references">📚 <span data-i18n="nav.references">References</span></div>
+    <div class="nav-item" onclick="navigate('reports')" data-page="reports">📄 <span data-i18n="nav.reports">Reports</span></div>
+  </nav>
+</header>
+
+<main class="app-main">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="info-banner" style="margin-bottom:20px">
+    <h3 id="db-welcome">🌿 Scientific Decision Support Platform</h3>
+    <p id="db-tagline">Search, calculate, evaluate and report on essential oils and botanical extracts for animal nutrition</p>
+  </div>
+  <div class="sec-hdr">
+    <div class="sec-title" id="db-statsTitle">📊 Platform Statistics</div>
+  </div>
+  <div class="g4" id="statsGrid"></div>
+  <div class="sep"></div>
+  <div class="sec-hdr" style="margin-top:20px">
+    <div class="sec-title" id="db-searchTitle">🔍 Quick Search</div>
+    <div class="search-toggle">
+      <div class="stog-opt active" id="tog-db" onclick="setSearchMode('db')" data-i18n="search.platform">Platform Database</div>
+      <div class="stog-opt" id="tog-web" onclick="setSearchMode('web')" data-i18n="search.web">Web Search</div>
+    </div>
+  </div>
+  <div class="search-wrap" style="margin-bottom:10px">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="dashSearch" placeholder="Search essential oils, botanical extracts, compounds..." oninput="onDashSearch(this.value)" data-i18n-placeholder="search.placeholder">
+  </div>
+  <div class="web-search-btns" id="webSearchBtns">
+    <button class="btn btn-outline btn-sm" onclick="webSearch('efsa')">🇪🇺 Search EFSA</button>
+    <button class="btn btn-outline btn-sm" onclick="webSearch('fda')">🇺🇸 Search FDA</button>
+    <button class="btn btn-outline btn-sm" onclick="webSearch('pubmed')">🔬 Search PubMed</button>
+    <button class="btn btn-ghost btn-sm" onclick="webSearch('scholar')">📖 Google Scholar</button>
+  </div>
+  <div id="dashSearchResults"></div>
+  <div class="g2" style="margin-top:22px;gap:16px" id="dashLower">
+    <div>
+      <div class="sec-title" style="margin-bottom:12px;font-size:1rem" id="db-recentTitle">🕐 Recent Searches</div>
+      <div id="recentSearches"></div>
+    </div>
+    <div>
+      <div class="sec-title" style="margin-bottom:12px;font-size:1rem" id="db-quickTitle">⚡ Quick Access</div>
+      <div class="quick-btns" id="quickBtns"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DATABASE ===== -->
+<div class="page" id="page-database">
+  <div class="sec-hdr">
+    <div class="sec-title" id="dbp-title">🗄️ Botanical Database <small id="dbp-count"></small></div>
+    <button class="btn btn-ghost btn-sm" onclick="navigate('detail-compounds')" data-i18n="db.viewCompounds">🧪 Active Ingredients</button>
+  </div>
+  <div class="search-wrap" style="margin-bottom:12px">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="dbSearch" placeholder="Search by name, compound, application..." oninput="renderDatabase(this.value)" data-i18n-placeholder="search.placeholder">
+  </div>
+  <div style="margin-bottom:12px">
+    <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:6px" data-i18n="db.filterSpecies">Filter by Species:</div>
+    <div class="chips" id="speciesChips"></div>
+    <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:6px;margin-top:8px" data-i18n="db.filterType">Filter by Type:</div>
+    <div class="chips" id="typeChips"></div>
+  </div>
+  <div id="dbList"></div>
+</div>
+
+<!-- ===== DETAIL - EXTRACT ===== -->
+<div class="page" id="page-detail">
+  <button class="back-btn" onclick="navigate('database')">← <span data-i18n="nav.back">Back to Database</span></button>
+  <div id="detailContent"></div>
+</div>
+
+<!-- ===== DETAIL - COMPOUNDS ===== -->
+<div class="page" id="page-detail-compounds">
+  <button class="back-btn" onclick="navigate('database')">← <span data-i18n="nav.back">Back to Database</span></button>
+  <div class="sec-hdr"><div class="sec-title" data-i18n="compounds.title">🧪 Active Ingredient Database</div></div>
+  <div id="compoundsGrid" class="g3" style="gap:14px"></div>
+</div>
+
+<!-- ===== CALCULATOR ===== -->
+<div class="page" id="page-calculator">
+  <div class="sec-hdr">
+    <div class="sec-title" data-i18n="calc.title">🧮 Dosage Calculator</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchCalcTab('feed',this)" data-i18n="calc.feed">🌾 Feed Dosage</button>
+    <button class="tab-btn" onclick="switchCalcTab('water',this)" data-i18n="calc.water">💧 Water Dosage</button>
+  </div>
+
+  <!-- FEED TAB -->
+  <div class="tab-pane active" id="calc-feed">
+    <div class="g2">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div style="font-size:1rem;font-weight:bold;margin-bottom:14px;color:var(--primary)" data-i18n="calc.feedInputs">Feed Dosage Inputs</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.targetActive">Target Active Dose (mg/kg feed)</label>
+              <input class="form-control" type="number" id="f-targetActive" value="200" min="1" oninput="calcFeed()">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.productConc">Product Concentration (%)</label>
+              <input class="form-control" type="number" id="f-conc" value="5" min="0.01" max="100" step="0.1" oninput="calcFeed()">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.feedQty">Feed Quantity</label>
+              <div style="display:flex;gap:8px">
+                <input class="form-control" type="number" id="f-qty" value="1000" min="0.001" style="flex:1" oninput="calcFeed()">
+                <select class="form-control" id="f-unit" style="width:90px" onchange="calcFeed()">
+                  <option value="kg">kg</option>
+                  <option value="ton" selected>ton</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.selectExtract">Extract (optional)</label>
+              <select class="form-control" id="f-extract" onchange="fillFeedFromExtract()">
+                <option value="">— Select extract —</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="calcFeed()" data-i18n="calc.calculate">Calculate</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="result-box" id="feedResult" style="min-height:200px">
+          <div style="color:var(--text-muted);text-align:center;padding:30px 0;font-size:0.88rem" data-i18n="calc.enterValues">Enter values and click Calculate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATER TAB -->
+  <div class="tab-pane" id="calc-water">
+    <div class="g2">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div style="font-size:1rem;font-weight:bold;margin-bottom:14px;color:var(--primary)" data-i18n="calc.waterInputs">Water Dosage Inputs</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.targetConc">Target Active Concentration (mg/L)</label>
+              <input class="form-control" type="number" id="w-targetConc" value="100" min="1" oninput="calcWater()">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.productConc">Product Concentration (%)</label>
+              <input class="form-control" type="number" id="w-conc" value="5" min="0.01" max="100" step="0.1" oninput="calcWater()">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.waterVol">Water Volume</label>
+              <div style="display:flex;gap:8px">
+                <input class="form-control" type="number" id="w-vol" value="1000" min="0.001" style="flex:1" oninput="calcWater()">
+                <select class="form-control" id="w-unit" style="width:90px" onchange="calcWater()">
+                  <option value="L" selected>L</option>
+                  <option value="m3">m³</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="calc.selectExtract">Extract (optional)</label>
+              <select class="form-control" id="w-extract" onchange="fillWaterFromExtract()">
+                <option value="">— Select extract —</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="calcWater()" data-i18n="calc.calculate">Calculate</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="result-box" id="waterResult" style="min-height:200px">
+          <div style="color:var(--text-muted);text-align:center;padding:30px 0;font-size:0.88rem" data-i18n="calc.enterValues">Enter values and click Calculate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EVALUATOR ===== -->
+<div class="page" id="page-evaluator">
+  <div class="sec-hdr"><div class="sec-title" data-i18n="eval.title">⚖️ Commercial Product Evaluator</div></div>
+  <div class="g2">
+    <div class="card">
+      <div style="font-size:1rem;font-weight:bold;margin-bottom:14px;color:var(--primary)" data-i18n="eval.inputs">Product Information</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="form-group">
+          <label class="form-label" data-i18n="eval.productName">Product Name</label>
+          <input class="form-control" id="ev-name" placeholder="e.g. OregaPlus 5%" data-i18n-placeholder="eval.productNamePh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="eval.activeIngredient">Active Ingredient</label>
+          <select class="form-control" id="ev-compound">
+            <option value="">— Select compound —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="eval.declaredConc">Declared Concentration (%)</label>
+          <input class="form-control" type="number" id="ev-declared" value="5" min="0.01" max="100" step="0.1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="eval.recommendedDose">Scientific Recommended Dose (mg/kg feed)</label>
+          <input class="form-control" type="number" id="ev-recommended" value="200" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="eval.appliedDose">Applied / Label Dose (g/ton feed)</label>
+          <input class="form-control" type="number" id="ev-applied" value="1000" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="eval.targetSpecies">Target Species</label>
+          <select class="form-control" id="ev-species">
+            <option value="Poultry">Poultry</option>
+            <option value="Swine">Swine</option>
+            <option value="Ruminants">Ruminants</option>
+            <option value="Aquaculture">Aquaculture</option>
+            <option value="Rabbits">Rabbits</option>
+            <option value="Companion Animals">Companion Animals</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="evaluateProduct()" data-i18n="eval.evaluate">Evaluate Product</button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="saveEvaluation()" data-i18n="eval.save">💾 Save Evaluation</button>
+      </div>
+    </div>
+    <div id="evalResult">
+      <div class="alert alert-info">
+        <span>ℹ️</span>
+        <span data-i18n="eval.hint">Fill in the product details and click Evaluate to receive a compliance assessment.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGULATIONS ===== -->
+<div class="page" id="page-regulations">
+  <div class="sec-hdr"><div class="sec-title" data-i18n="regs.title">📋 Regulatory Framework</div></div>
+  <div id="regsContent"></div>
+</div>
+
+<!-- ===== REFERENCES ===== -->
+<div class="page" id="page-references">
+  <div class="sec-hdr">
+    <div class="sec-title" data-i18n="refs.title">📚 Scientific References</div>
+  </div>
+  <div class="search-wrap" style="margin-bottom:14px">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="refSearch" placeholder="Search references..." oninput="renderReferences(this.value)" data-i18n-placeholder="refs.searchPh">
+  </div>
+  <div class="tbl-wrap">
+    <table class="dtbl" id="refsTable">
+      <thead>
+        <tr>
+          <th data-i18n="refs.col.title">Title</th>
+          <th data-i18n="refs.col.year">Year</th>
+          <th data-i18n="refs.col.source">Source</th>
+          <th data-i18n="refs.col.category">Category</th>
+          <th data-i18n="refs.col.doi">DOI / Link</th>
+        </tr>
+      </thead>
+      <tbody id="refsTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== REPORTS ===== -->
+<div class="page" id="page-reports">
+  <div class="sec-hdr"><div class="sec-title" data-i18n="rpt.title">📄 Report Generator</div></div>
+  <div class="g2">
+    <div class="card">
+      <div style="font-size:1rem;font-weight:bold;margin-bottom:14px;color:var(--primary)" data-i18n="rpt.configure">Configure Report</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="form-group">
+          <label class="form-label" data-i18n="rpt.extract">Extract / Oil</label>
+          <select class="form-control" id="rpt-extract"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="rpt.species">Target Species</label>
+          <select class="form-control" id="rpt-species">
+            <option value="Poultry">Poultry</option>
+            <option value="Swine">Swine</option>
+            <option value="Ruminants">Ruminants</option>
+            <option value="Aquaculture">Aquaculture</option>
+            <option value="Rabbits">Rabbits</option>
+            <option value="Companion Animals">Companion Animals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="rpt.feedDose">Calculated Feed Dose (g/ton)</label>
+          <input class="form-control" type="number" id="rpt-feedDose" value="1000">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="rpt.waterDose">Calculated Water Dose (mL/L)</label>
+          <input class="form-control" type="number" id="rpt-waterDose" value="0.5">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="rpt.notes">Additional Notes</label>
+          <textarea class="form-control" id="rpt-notes" rows="3" placeholder="Optional clinical or field notes..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="generateReport()" data-i18n="rpt.generate">Generate Report</button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center" id="rpt-print-btn" onclick="printReport()" style="display:none" data-i18n="rpt.print">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+    <div id="reportPreview">
+      <div class="alert alert-info">
+        <span>ℹ️</span>
+        <span data-i18n="rpt.hint">Configure the report parameters and click Generate to create a printable scientific report.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="app-footer">
+  <div class="footer-title">Elnagmy Phyto Platform</div>
+  <div class="footer-ver" data-i18n="footer.ver">Version 1.0 MVP — Scientific Decision Support Platform</div>
+  <div class="footer-links">
+    <a href="https://www.efsa.europa.eu" target="_blank">EFSA</a>
+    <a href="https://ec.europa.eu/food/safety/animal-feed/feed-additives_en" target="_blank">EU Feed Additives Register</a>
+    <a href="https://www.fda.gov/animal-veterinary" target="_blank">FDA Center for Veterinary Medicine</a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank">PubMed</a>
+  </div>
+</footer>
+</div>
+
+<script>
+// ============================================================
+//  Elnagmy Phyto Platform — Main Application Script
+// ============================================================
+
+// ===== APP STATE =====
+const S = {
+  page: 'dashboard',
+  lang: localStorage.getItem('phyto_lang') || 'en',
+  theme: localStorage.getItem('phyto_theme') || 'dark',
+  searchMode: 'db',
+  filterSpecies: 'all',
+  filterType: 'all',
+  searchHistory: JSON.parse(localStorage.getItem('phyto_history') || '[]'),
+  savedProducts: JSON.parse(localStorage.getItem('phyto_saved') || '[]'),
+  recentCalcs: JSON.parse(localStorage.getItem('phyto_calcs') || '[]'),
+};
+
+// ===== I18N =====
+const T = {
+  en: {
+    appName: 'Elnagmy Phyto Platform',
+    appSubtitle: 'AI Platform for Essential Oils, Botanical Extracts and Phytogenic Feed Additives',
+    langBtn: '🌐 العربية',
+    nav: { dashboard:'Dashboard', database:'Database', calculator:'Dosage Calculator', evaluator:'Product Evaluator', regulations:'Regulations', references:'References', reports:'Reports', back:'Back to Database' },
+    search: { platform:'Platform Database', web:'Web Search', placeholder:'Search essential oils, botanical extracts, compounds...' },
+    db: { statsTitle:'📊 Platform Statistics', searchTitle:'🔍 Quick Search', recentTitle:'🕐 Recent Searches', quickTitle:'⚡ Quick Access', filterSpecies:'Filter by Species:', filterType:'Filter by Type:', viewCompounds:'🧪 Active Ingredients', welcome:'🌿 Scientific Decision Support Platform', tagline:'Search, calculate, evaluate and report on essential oils and botanical extracts for animal nutrition' },
+    stats: { extracts:'Total Extracts', compounds:'Active Ingredients', eu:'EU Approved', fda:'FDA Listed', history:'Recent Searches', saved:'Saved Products' },
+    calc: { title:'🧮 Dosage Calculator', feed:'🌾 Feed Dosage', water:'💧 Water Dosage', feedInputs:'Feed Dosage Inputs', waterInputs:'Water Dosage Inputs', targetActive:'Target Active Dose (mg/kg feed)', targetConc:'Target Active Concentration (mg/L)', productConc:'Product Concentration (%)', feedQty:'Feed Quantity', waterVol:'Water Volume', selectExtract:'Extract (optional)', calculate:'Calculate', enterValues:'Enter values and click Calculate' },
+    eval: { title:'⚖️ Commercial Product Evaluator', inputs:'Product Information', productName:'Product Name', productNamePh:'e.g. OregaPlus 5%', activeIngredient:'Active Ingredient', declaredConc:'Declared Concentration (%)', recommendedDose:'Scientific Recommended Dose (mg/kg feed)', appliedDose:'Applied / Label Dose (g/ton feed)', targetSpecies:'Target Species', evaluate:'Evaluate Product', save:'💾 Save Evaluation', hint:'Fill in product details and click Evaluate to receive a compliance assessment.' },
+    regs: { title:'📋 Regulatory Framework' },
+    refs: { title:'📚 Scientific References', searchPh:'Search references...', col:{ title:'Title', year:'Year', source:'Source', category:'Category', doi:'DOI / Link' } },
+    rpt: { title:'📄 Report Generator', configure:'Configure Report', extract:'Extract / Oil', species:'Target Species', feedDose:'Calculated Feed Dose (g/ton)', waterDose:'Calculated Water Dose (mL/L)', notes:'Additional Notes', generate:'Generate Report', print:'🖨️ Print / Save PDF', hint:'Configure parameters and click Generate to create a printable scientific report.' },
+    compounds: { title:'🧪 Active Ingredient Database' },
+    footer: { ver:'Version 1.0 MVP — Scientific Decision Support Platform' },
+    dbp: { title:'🗄️ Botanical Database' },
+    noResults: 'No results found',
+    euStatus: 'EU Status', fdaStatus: 'FDA Status', species: 'Species', application: 'Application', activeCompounds: 'Active Compounds', feedDose: 'Feed Dose (mg/kg)', waterDose: 'Water Dose (mg/L)', modeOfAction: 'Mode of Action', notes: 'Notes', references: 'References',
+    quickBtns: ['🌿 Oregano Oil','🌱 Thyme Oil','🌰 Cinnamon Oil','🧄 Garlic Extract','🌻 Rosemary Extract'],
+  },
+  ar: {
+    appName: 'Elnagmy Phyto Platform',
+    appSubtitle: 'منصة ذكاء اصطناعي للزيوت الأساسية والمستخلصات النباتية ومضافات الأعلاف الفيتوجينية',
+    langBtn: '🌐 English',
+    nav: { dashboard:'لوحة التحكم', database:'قاعدة البيانات', calculator:'حاسبة الجرعات', evaluator:'تقييم المنتجات', regulations:'اللوائح التنظيمية', references:'المراجع العلمية', reports:'التقارير', back:'العودة إلى قاعدة البيانات' },
+    search: { platform:'قاعدة بيانات المنصة', web:'البحث على الإنترنت', placeholder:'ابحث عن الزيوت الأساسية والمستخلصات النباتية...' },
+    db: { statsTitle:'📊 إحصاءات المنصة', searchTitle:'🔍 بحث سريع', recentTitle:'🕐 عمليات البحث الأخيرة', quickTitle:'⚡ وصول سريع', filterSpecies:'تصفية حسب الأنواع:', filterType:'تصفية حسب النوع:', viewCompounds:'🧪 المواد الفعّالة', welcome:'🌿 منصة الدعم العلمي لاتخاذ القرار', tagline:'ابحث واحسب وقيّم وأبلغ عن الزيوت الأساسية والمستخلصات النباتية لتغذية الحيوان' },
+    stats: { extracts:'إجمالي المستخلصات', compounds:'المواد الفعّالة', eu:'موافقة الاتحاد الأوروبي', fda:'مدرجة في FDA', history:'عمليات البحث الأخيرة', saved:'المنتجات المحفوظة' },
+    calc: { title:'🧮 حاسبة الجرعات', feed:'🌾 جرعة العلف', water:'💧 جرعة الماء', feedInputs:'مدخلات جرعة العلف', waterInputs:'مدخلات جرعة الماء', targetActive:'الجرعة الفعّالة المستهدفة (ملغ/كغ علف)', targetConc:'التركيز الفعّال المستهدف (ملغ/لتر)', productConc:'تركيز المنتج (%)', feedQty:'كمية العلف', waterVol:'حجم الماء', selectExtract:'المستخلص (اختياري)', calculate:'احسب', enterValues:'أدخل القيم وانقر على احسب' },
+    eval: { title:'⚖️ تقييم المنتجات التجارية', inputs:'معلومات المنتج', productName:'اسم المنتج', productNamePh:'مثال: OregaPlus 5%', activeIngredient:'المادة الفعّالة', declaredConc:'التركيز المُعلن (%)', recommendedDose:'الجرعة العلمية الموصى بها (ملغ/كغ علف)', appliedDose:'الجرعة المُطبّقة / على الملصق (غ/طن علف)', targetSpecies:'الأنواع المستهدفة', evaluate:'تقييم المنتج', save:'💾 حفظ التقييم', hint:'أدخل بيانات المنتج وانقر على تقييم للحصول على تقييم الامتثال.' },
+    regs: { title:'📋 الإطار التنظيمي' },
+    refs: { title:'📚 المراجع العلمية', searchPh:'ابحث في المراجع...', col:{ title:'العنوان', year:'السنة', source:'المصدر', category:'الفئة', doi:'الرابط' } },
+    rpt: { title:'📄 مولّد التقارير', configure:'إعداد التقرير', extract:'المستخلص / الزيت', species:'الأنواع المستهدفة', feedDose:'جرعة العلف المحسوبة (غ/طن)', waterDose:'جرعة الماء المحسوبة (مل/لتر)', notes:'ملاحظات إضافية', generate:'إنشاء التقرير', print:'🖨️ طباعة / حفظ PDF', hint:'قم بإعداد المعاملات وانقر على إنشاء لإنتاج تقرير علمي قابل للطباعة.' },
+    compounds: { title:'🧪 قاعدة بيانات المواد الفعّالة' },
+    footer: { ver:'الإصدار 1.0 MVP — منصة الدعم العلمي لاتخاذ القرار' },
+    dbp: { title:'🗄️ قاعدة البيانات النباتية' },
+    noResults: 'لم يتم العثور على نتائج',
+    euStatus: 'حالة الاتحاد الأوروبي', fdaStatus: 'حالة FDA', species: 'الأنواع', application: 'التطبيق', activeCompounds: 'المركبات الفعّالة', feedDose: 'جرعة العلف (ملغ/كغ)', waterDose: 'جرعة الماء (ملغ/لتر)', modeOfAction: 'آلية التأثير', notes: 'ملاحظات', references: 'المراجع',
+    quickBtns: ['🌿 زيت الأوريغانو','🌱 زيت الزعتر','🌰 زيت القرفة','🧄 مستخلص الثوم','🌻 مستخلص إكليل الجبل'],
+  }
+};
+
+// ===== DATABASE =====
+const DB = {
+  extracts: [
+    {
+      id:1, icon:'🌿', commonName:'Oregano Essential Oil', scientificName:'Origanum vulgare',
+      extractType:'Essential Oil',
+      activeCompounds:['Carvacrol (60–80%)','Thymol (5–15%)','p-Cymene (5–10%)','γ-Terpinene (3–8%)'],
+      recommendedFeedDose:{min:100,max:300,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:150,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants','Rabbits','Aquaculture'],
+      application:['Antimicrobial','Antioxidant','Growth promotion','Feed intake enhancer'],
+      euStatus:{status:'Authorized',regulation:'EU 1831/2003',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 182.20'},
+      modeOfAction:'Disrupts bacterial cell membrane integrity via Carvacrol and Thymol. Inhibits quorum sensing. Potent antioxidant via free radical scavenging.',
+      references:[1,2,3,7],
+      notes:'Carvacrol content typically 60–80% in commercial products. Encapsulation improves thermal stability and bioavailability.'
+    },
+    {
+      id:2, icon:'🌱', commonName:'Thyme Essential Oil', scientificName:'Thymus vulgaris',
+      extractType:'Essential Oil',
+      activeCompounds:['Thymol (40–60%)','Carvacrol (5–15%)','p-Cymene (10–15%)','Linalool (2–6%)'],
+      recommendedFeedDose:{min:100,max:250,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:100,unit:'mg/L'},
+      species:['Poultry','Swine','Aquaculture','Rabbits'],
+      application:['Antimicrobial','Antifungal','Digestive enhancer','Immune modulator'],
+      euStatus:{status:'Authorized',regulation:'EU 1831/2003',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 182.20'},
+      modeOfAction:'Thymol disrupts fungal and bacterial membranes. Stimulates digestive enzyme secretion. Modulates gut microbiota composition.',
+      references:[1,2,4,8],
+      notes:'Rich in thymol; shows synergistic effects when combined with carvacrol-rich oregano oil.'
+    },
+    {
+      id:3, icon:'🌰', commonName:'Cinnamon Essential Oil', scientificName:'Cinnamomum verum / C. cassia',
+      extractType:'Essential Oil',
+      activeCompounds:['Cinnamaldehyde (70–90%)','Eugenol (1–5%)','Linalool (1–4%)','β-Caryophyllene'],
+      recommendedFeedDose:{min:50,max:200,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:30,max:100,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants'],
+      application:['Antimicrobial','Antifungal','Antidiabetic','Feed palatability'],
+      euStatus:{status:'Authorized',regulation:'EU 1831/2003',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 182.20'},
+      modeOfAction:'Cinnamaldehyde disrupts cell wall synthesis and inhibits biofilm formation. Inhibits alpha-glucosidase activity. Antifungal against Aspergillus spp.',
+      references:[2,5,9],
+      notes:'Cinnamaldehyde is volatile; microencapsulation recommended for feed pelleting. C. cassia has higher coumarin content than C. verum.'
+    },
+    {
+      id:4, icon:'🌸', commonName:'Clove Essential Oil', scientificName:'Syzygium aromaticum',
+      extractType:'Essential Oil',
+      activeCompounds:['Eugenol (75–90%)','β-Caryophyllene (5–12%)','Eugenyl acetate (2–5%)','α-Humulene'],
+      recommendedFeedDose:{min:50,max:150,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:20,max:80,unit:'mg/L'},
+      species:['Poultry','Aquaculture','Companion Animals'],
+      application:['Antimicrobial','Analgesic','Antioxidant','Anesthetic (aquaculture)'],
+      euStatus:{status:'Authorized',regulation:'EU 1831/2003',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 184.1257'},
+      modeOfAction:'Eugenol inhibits bacterial fatty acid synthesis and membrane permeability. Used as a fish anesthetic at 40–100 mg/L. Strong free radical scavenging activity.',
+      references:[2,5,10],
+      notes:'Eugenol is an approved anesthetic for fish (FDA). High antioxidant capacity. Potential dental applications in companion animals.'
+    },
+    {
+      id:5, icon:'🍃', commonName:'Peppermint Essential Oil', scientificName:'Mentha × piperita',
+      extractType:'Essential Oil',
+      activeCompounds:['Menthol (35–50%)','Menthone (15–30%)','Menthyl acetate (2–10%)','1,8-Cineole (3–7%)'],
+      recommendedFeedDose:{min:100,max:300,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:150,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants','Rabbits','Companion Animals'],
+      application:['Digestive stimulant','Antispasmodic','Antimicrobial','Appetite stimulant'],
+      euStatus:{status:'Authorized',regulation:'EU 1831/2003',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 182.20'},
+      modeOfAction:'Menthol activates TRPM8 cold receptors improving feed palatability. Relaxes smooth muscle via calcium channel inhibition. Promotes bile secretion.',
+      references:[1,3,6],
+      notes:'Cooling sensation improves palatability especially in summer heat stress. Synergistic with other essential oils.'
+    },
+    {
+      id:6, icon:'🌲', commonName:'Eucalyptus Essential Oil', scientificName:'Eucalyptus globulus',
+      extractType:'Essential Oil',
+      activeCompounds:['1,8-Cineole/Eucalyptol (70–85%)','α-Terpineol (2–5%)','α-Pinene (1–5%)','Limonene'],
+      recommendedFeedDose:{min:100,max:250,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:100,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants'],
+      application:['Respiratory support','Antimicrobial','Anti-inflammatory','Expectorant'],
+      euStatus:{status:'Authorized',regulation:'EU 1831/2003',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 172.510'},
+      modeOfAction:'1,8-Cineole inhibits NF-κB and cytokine production. Acts as mucolytic expectorant. Antimicrobial activity against Gram-positive bacteria and Mycoplasma spp.',
+      references:[3,6,10],
+      notes:'Particularly beneficial during respiratory challenges. Reduces tracheal mucus viscosity. Caution at high doses (>500 mg/kg) in poultry.'
+    },
+    {
+      id:7, icon:'🧄', commonName:'Garlic Extract', scientificName:'Allium sativum',
+      extractType:'Botanical Extract',
+      activeCompounds:['Allicin','Diallyl disulfide (DADS)','Diallyl trisulfide (DATS)','Ajoene','Alliin'],
+      recommendedFeedDose:{min:150,max:500,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:100,max:300,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants','Aquaculture','Rabbits'],
+      application:['Antimicrobial','Anticoccidial','Antioxidant','Immunostimulant','Cholesterol reduction'],
+      euStatus:{status:'Flavoring use',regulation:'EU 1334/2008',category:'Flavoring agent (animal feed not specifically authorized)'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 182.10'},
+      modeOfAction:'Allicin inactivates thiol-containing enzymes in pathogens. DADS and DATS disrupt redox balance in parasites. Stimulates macrophage activity and NK cells.',
+      references:[4,5,8,9],
+      notes:'Allicin is unstable; stabilized forms (alliin + alliinase) or aged garlic extracts provide more consistent activity. Strong odor may affect feed acceptance.'
+    },
+    {
+      id:8, icon:'🌵', commonName:'Yucca Extract', scientificName:'Yucca schidigera',
+      extractType:'Botanical Extract',
+      activeCompounds:['Sarsasapogenin saponins','Smilagenin glycosides','Yuccoside A & B','Polyphenolic resveratrol'],
+      recommendedFeedDose:{min:100,max:400,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:200,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants'],
+      application:['Ammonia reduction','Anti-urease','Surface-active agent','Anti-protozoa'],
+      euStatus:{status:'Authorized',regulation:'EU 2013/2015',category:'Sensory additive'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 172.510'},
+      modeOfAction:'Saponins bind to ammonia and H₂S reducing aerial contaminants. Inhibit urease enzyme activity. Improve nutrient digestibility by enhancing intestinal absorption via surfactant action.',
+      references:[6,7,9],
+      notes:'Particularly effective for ammonia reduction in poultry and swine houses. Reduces environmental ammonia by 30–50% in trials. Often combined with Quillaja.'
+    },
+    {
+      id:9, icon:'🌺', commonName:'Quillaja Extract', scientificName:'Quillaja saponaria',
+      extractType:'Botanical Extract',
+      activeCompounds:['Quillaic acid saponins','Quillajas A–F','QS-21 fraction','Polysaccharide complexes'],
+      recommendedFeedDose:{min:100,max:300,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:150,unit:'mg/L'},
+      species:['Poultry','Swine','Aquaculture'],
+      application:['Immune adjuvant','Saponin emulsifier','Anticoccidial','Surface-active'],
+      euStatus:{status:'Authorized',regulation:'EU E999',category:'Food additive; feed use under evaluation'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 172.510'},
+      modeOfAction:'Quillaja saponins act as adjuvants activating Th1 and Th2 immune responses. QS-21 stimulates cytotoxic T-lymphocytes. Surfactant action improves fat emulsification and absorption.',
+      references:[7,8,10],
+      notes:'Used in veterinary vaccine adjuvant systems (ISCOM matrix). Synergistic with Yucca extract. Improves fat digestibility in broilers by 3–5%.'
+    },
+    {
+      id:10, icon:'🌻', commonName:'Rosemary Extract', scientificName:'Salvia rosmarinus',
+      extractType:'Botanical Extract',
+      activeCompounds:['Carnosic acid (4–6%)','Carnosol (2–4%)','Rosmarinic acid','Ursolic acid','Betulinic acid'],
+      recommendedFeedDose:{min:100,max:300,unit:'mg/kg feed'},
+      recommendedWaterDose:{min:50,max:100,unit:'mg/L'},
+      species:['Poultry','Swine','Ruminants','Rabbits','Companion Animals'],
+      application:['Natural antioxidant','Meat quality preservation','Anti-inflammatory','Antimicrobial'],
+      euStatus:{status:'Authorized',regulation:'EU E392',category:'Antioxidant in feed'},
+      fdaStatus:{status:'GRAS',ref:'21 CFR 182.20'},
+      modeOfAction:'Carnosic acid and carnosol scavenge lipid peroxy radicals preventing lipid oxidation in feed and meat. Rosmarinic acid inhibits COX-2 and 5-LOX pathways reducing inflammation.',
+      references:[3,6,8,10],
+      notes:'Excellent natural antioxidant for feed preservation; extends shelf-life by 2–4 weeks in stored feed. Improves oxidative stability of poultry and pork meat products.'
+    }
+  ],
+
+  compounds: [
+    {id:'C1',name:'Thymol',cas:'89-83-8',class:'Monoterpene phenol',primaryActivity:'Antimicrobial / Antifungal',typicalLevel:'50–150 mg/kg feed',mw:'150.22 g/mol',safetyNotes:'LD₅₀ (rat, oral): 980 mg/kg. Generally well-tolerated at recommended doses. Avoid overdose in poultry (>500 mg/kg).'},
+    {id:'C2',name:'Carvacrol',cas:'499-75-2',class:'Monoterpene phenol',primaryActivity:'Antimicrobial / Antioxidant',typicalLevel:'100–200 mg/kg feed',mw:'150.22 g/mol',safetyNotes:'LD₅₀ (rat, oral): 810 mg/kg. Strong antimicrobial at low concentrations. Synergistic with thymol.'},
+    {id:'C3',name:'Eugenol',cas:'97-53-0',class:'Phenylpropanoid',primaryActivity:'Antimicrobial / Analgesic / Fish anesthetic',typicalLevel:'50–100 mg/kg feed',mw:'164.20 g/mol',safetyNotes:'LD₅₀ (rat, oral): 2680 mg/kg. FDA-approved fish anesthetic (MS-222 alternative). Hepatotoxic at very high doses.'},
+    {id:'C4',name:'Cinnamaldehyde',cas:'104-55-2',class:'Terpenoid aldehyde',primaryActivity:'Antimicrobial / Antifungal / Antidiabetic',typicalLevel:'50–150 mg/kg feed',mw:'132.16 g/mol',safetyNotes:'LD₅₀ (rat, oral): 2220 mg/kg. Volatile; requires microencapsulation for feed applications. Sensitizer at high concentrations.'},
+    {id:'C5',name:'Menthol',cas:'89-78-1',class:'Cyclic monoterpene alcohol',primaryActivity:'Cooling sensation / Antimicrobial / Antispasmodic',typicalLevel:'100–300 mg/kg feed',mw:'156.27 g/mol',safetyNotes:'LD₅₀ (rat, oral): 3300 mg/kg. GRAS status confirmed. Activates TRPM8 receptors. Improves palatability.'},
+    {id:'C6',name:'Limonene (d-)',cas:'5989-27-5',class:'Monocyclic monoterpene',primaryActivity:'Antioxidant / Antimicrobial / Insect repellent',typicalLevel:'100–400 mg/kg feed',mw:'136.23 g/mol',safetyNotes:'LD₅₀ (rat, oral): 4400 mg/kg. Very low toxicity. Major component of citrus peel oils.'},
+    {id:'C7',name:'Citral',cas:'5392-40-5',class:'Acyclic terpenoid aldehyde',primaryActivity:'Antimicrobial / Antifungal / Antioxidant',typicalLevel:'50–150 mg/kg feed',mw:'152.23 g/mol',safetyNotes:'LD₅₀ (rat, oral): 4960 mg/kg. Mixture of geranial (citral a) and neral (citral b). Lemon grass oil major compound.'},
+    {id:'C8',name:'Anethole (trans-)',cas:'104-46-1',class:'Phenylpropanoid',primaryActivity:'Antimicrobial / Antifungal / Estrogenic',typicalLevel:'50–200 mg/kg feed',mw:'148.20 g/mol',safetyNotes:'LD₅₀ (rat, oral): 2090 mg/kg. Major compound of star anise and fennel. Weak estrogenic activity. GRAS confirmed.'},
+    {id:'C9',name:'Linalool',cas:'78-70-6',class:'Acyclic terpenoid alcohol',primaryActivity:'Sedative / Antimicrobial / Anti-inflammatory',typicalLevel:'50–200 mg/kg feed',mw:'154.25 g/mol',safetyNotes:'LD₅₀ (rat, oral): 2790 mg/kg. Anxiolytic properties relevant for transport stress management.'},
+    {id:'C10',name:'Terpinen-4-ol',cas:'562-74-3',class:'Cyclic monoterpenoid alcohol',primaryActivity:'Antimicrobial / Anti-inflammatory / Antifungal',typicalLevel:'50–150 mg/kg feed',mw:'154.25 g/mol',safetyNotes:'LD₅₀ (rat, oral): 1300 mg/kg. Major bioactive component of tea tree oil. Effective against MRSA and Candida spp.'}
+  ],
+
+  references: [
+    {id:1,title:'Effects of dietary supplementation with oregano essential oil on growth performance and gut health in broiler chickens',year:2021,source:'Poultry Science',doi:'10.1016/j.psj.2021.01.012',url:'https://pubmed.ncbi.nlm.nih.gov/?term=oregano+essential+oil+broiler+gut',category:'Poultry'},
+    {id:2,title:'Essential oils as natural feed additives in animal nutrition: a review of antimicrobial properties',year:2020,source:'Animal Feed Science and Technology',doi:'10.1016/j.anifeedsci.2020.114710',url:'https://pubmed.ncbi.nlm.nih.gov/?term=essential+oils+animal+nutrition+antimicrobial+review',category:'Review'},
+    {id:3,title:'Phytogenic feed additives in poultry nutrition: Effects on production performance, gut health and meat quality',year:2022,source:"World's Poultry Science Journal",doi:'10.1080/00439339.2022.2020381',url:'https://pubmed.ncbi.nlm.nih.gov/?term=phytogenic+feed+additives+poultry+review',category:'Poultry'},
+    {id:4,title:'Garlic (Allium sativum) supplementation in livestock and poultry: A systematic review',year:2019,source:'Journal of Animal Science',doi:'10.1093/jas/skz287',url:'https://pubmed.ncbi.nlm.nih.gov/?term=garlic+allium+sativum+livestock+review',category:'Review'},
+    {id:5,title:'Cinnamaldehyde and eugenol as alternative growth promoters in swine nutrition',year:2020,source:'Livestock Science',doi:'10.1016/j.livsci.2020.104072',url:'https://pubmed.ncbi.nlm.nih.gov/?term=cinnamaldehyde+eugenol+swine+growth',category:'Swine'},
+    {id:6,title:'Yucca schidigera and Quillaja saponaria extracts as natural feed additives for ammonia reduction',year:2021,source:'Bioresource Technology',doi:'10.1016/j.biortech.2021.124975',url:'https://pubmed.ncbi.nlm.nih.gov/?term=yucca+quillaja+ammonia+poultry',category:'Environment'},
+    {id:7,title:'EFSA Scientific Opinion on the safety and efficacy of oregano terpenes as feed additive',year:2023,source:'EFSA Journal',doi:'10.2903/j.efsa.2023.7641',url:'https://www.efsa.europa.eu/en/search/node/oregano%20essential%20oil%20feed%20additive',category:'Regulation'},
+    {id:8,title:'Antioxidant properties of rosemary extract (Rosmarinus officinalis) and its application in animal feed',year:2022,source:'Antioxidants',doi:'10.3390/antiox11010094',url:'https://pubmed.ncbi.nlm.nih.gov/?term=rosemary+extract+antioxidant+animal+feed',category:'Antioxidant'},
+    {id:9,title:'Mode of action of carvacrol and thymol in disrupting bacterial cell membranes',year:2019,source:'International Journal of Food Microbiology',doi:'10.1016/j.ijfoodmicro.2019.01.011',url:'https://pubmed.ncbi.nlm.nih.gov/?term=carvacrol+thymol+membrane+disruption',category:'Mechanism'},
+    {id:10,title:'Encapsulated essential oils improve stability and bioavailability in animal feed applications',year:2023,source:'Food & Function',doi:'10.1039/D2FO03521H',url:'https://pubmed.ncbi.nlm.nih.gov/?term=encapsulated+essential+oils+feed+bioavailability',category:'Technology'}
+  ]
+};
+
+// ===== HELPERS =====
+function t(key) {
+  const lang = S.lang;
+  const keys = key.split('.');
+  let val = T[lang];
+  for (const k of keys) { val = val && val[k]; }
+  return val || key;
+}
+
+function save(key, val) {
+  try { localStorage.setItem('phyto_' + key, JSON.stringify(val)); } catch(e){}
+}
+
+function load(key, def) {
+  try { const v = localStorage.getItem('phyto_' + key); return v ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+
+function el(id) { return document.getElementById(id); }
+function html(id, content) { const e = el(id); if(e) e.innerHTML = content; }
+
+function addHistory(q) {
+  if (!q || q.length < 2) return;
+  S.searchHistory = [q, ...S.searchHistory.filter(x => x !== q)].slice(0,10);
+  save('history', S.searchHistory);
+}
+
+function euBadge(status) {
+  if (!status) return '';
+  const s = status.status || status;
+  if (s === 'Authorized') return '<span class="badge badge-green">EU ✓</span>';
+  if (s === 'Flavoring use') return '<span class="badge badge-amber">EU Flavor</span>';
+  return '<span class="badge badge-amber">EU Pending</span>';
+}
+
+function fdaBadge(status) {
+  if (!status) return '';
+  const s = status.status || status;
+  if (s === 'GRAS') return '<span class="badge badge-blue">GRAS</span>';
+  return '<span class="badge badge-amber">FDA Review</span>';
+}
+
+function speciesBadges(arr) {
+  return (arr||[]).map(sp => `<span class="badge badge-teal">${sp}</span>`).join('');
+}
+
+// ===== NAVIGATION =====
+function navigate(page, closeMenu) {
+  S.page = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = el('page-' + page);
+  if (pg) { pg.classList.add('active'); }
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === page || (page.startsWith('detail') && n.dataset.page === 'database'));
+  });
+  if (closeMenu) el('appNav').classList.remove('open');
+  // Lazy render
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'database') renderDatabase('');
+  else if (page === 'regulations') renderRegulations();
+  else if (page === 'references') renderReferences('');
+  else if (page === 'reports') renderReports();
+  else if (page === 'detail-compounds') renderCompounds();
+  else if (page === 'calculator') populateCalcSelects();
+  else if (page === 'evaluator') populateEvalSelects();
+  window.scrollTo(0,0);
+}
+
+function toggleMenu() {
+  el('appNav').classList.toggle('open');
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  S.theme = S.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', S.theme);
+  save('theme', S.theme);
+  el('themeBtn').innerHTML = S.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+}
+
+// ===== LANGUAGE =====
+function toggleLang() {
+  S.lang = S.lang === 'en' ? 'ar' : 'en';
+  save('lang', S.lang);
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  applyI18n();
+  navigate(S.page);
+}
+
+function applyI18n() {
+  el('appSubtitle').textContent = t('appSubtitle');
+  el('langBtn').innerHTML = t('langBtn');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if (val && val !== key) el.textContent = val;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    const val = t(key);
+    if (val && val !== key) el.placeholder = val;
+  });
+}
+
+// ===== SEARCH MODE =====
+function setSearchMode(mode) {
+  S.searchMode = mode;
+  el('tog-db').classList.toggle('active', mode === 'db');
+  el('tog-web').classList.toggle('active', mode === 'web');
+  el('webSearchBtns').classList.toggle('visible', mode === 'web');
+}
+
+function webSearch(engine) {
+  const q = el('dashSearch').value || 'phytogenic feed additives';
+  const urls = {
+    efsa: `https://www.efsa.europa.eu/en/search/node/${encodeURIComponent(q)}`,
+    fda: `https://www.fda.gov/search?s=${encodeURIComponent(q)}`,
+    pubmed: `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}`,
+    scholar: `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}`
+  };
+  window.open(urls[engine] || urls.pubmed, '_blank');
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const euCount = DB.extracts.filter(e => e.euStatus && e.euStatus.status === 'Authorized').length;
+  const fdaCount = DB.extracts.filter(e => e.fdaStatus && e.fdaStatus.status === 'GRAS').length;
+  html('statsGrid', `
+    <div class="stat-card" onclick="navigate('database')">
+      <div class="stat-icon">🌿</div>
+      <div class="stat-value">${DB.extracts.length}</div>
+      <div class="stat-label">${t('stats.extracts')}</div>
+    </div>
+    <div class="stat-card" onclick="navigate('detail-compounds')">
+      <div class="stat-icon">🧪</div>
+      <div class="stat-value">${DB.compounds.length}</div>
+      <div class="stat-label">${t('stats.compounds')}</div>
+    </div>
+    <div class="stat-card" onclick="navigate('regulations')">
+      <div class="stat-icon">🇪🇺</div>
+      <div class="stat-value">${euCount}</div>
+      <div class="stat-label">${t('stats.eu')}</div>
+    </div>
+    <div class="stat-card" onclick="navigate('regulations')">
+      <div class="stat-icon">🇺🇸</div>
+      <div class="stat-value">${fdaCount}</div>
+      <div class="stat-label">${t('stats.fda')}</div>
+    </div>
+  `);
+
+  // Recent searches
+  const hist = S.searchHistory;
+  html('recentSearches', hist.length ? hist.slice(0,8).map(h =>
+    `<span class="recent-tag" onclick="el('dashSearch').value='${h}';onDashSearch('${h}')">🕐 ${h}</span>`
+  ).join('') : `<span style="color:var(--text-dim);font-size:0.82rem">No recent searches</span>`);
+
+  // Quick buttons
+  const qb = [
+    {label:'🌿 Oregano Oil',id:1},{label:'🌱 Thyme Oil',id:2},{label:'🌰 Cinnamon Oil',id:3},
+    {label:'🧄 Garlic Extract',id:7},{label:'🌻 Rosemary Extract',id:10},{label:'🌵 Yucca Extract',id:8}
+  ];
+  html('quickBtns', qb.map(b =>
+    `<button class="btn btn-ghost btn-sm" onclick="showDetail(${b.id})">${b.label}</button>`
+  ).join(''));
+}
+
+function onDashSearch(q) {
+  if (!q || q.length < 2) { html('dashSearchResults',''); return; }
+  if (S.searchMode === 'web') return;
+  const results = searchDB(q);
+  addHistory(q);
+  if (!results.length) {
+    html('dashSearchResults', `<div class="no-results"><span class="nr-icon">🔍</span>${t('noResults')}</div>`);
+    return;
+  }
+  html('dashSearchResults', results.slice(0,5).map(r => entryCardHtml(r)).join(''));
+}
+
+// ===== SEARCH DB =====
+function searchDB(q) {
+  const ql = q.toLowerCase();
+  return DB.extracts.filter(e =>
+    e.commonName.toLowerCase().includes(ql) ||
+    e.scientificName.toLowerCase().includes(ql) ||
+    (e.activeCompounds||[]).some(c => c.toLowerCase().includes(ql)) ||
+    (e.application||[]).some(a => a.toLowerCase().includes(ql)) ||
+    (e.species||[]).some(s => s.toLowerCase().includes(ql)) ||
+    (e.extractType||'').toLowerCase().includes(ql)
+  );
+}
+
+// ===== DATABASE PAGE =====
+function renderDatabase(q) {
+  let results = q && q.length > 1 ? searchDB(q) : [...DB.extracts];
+  if (q && q.length > 1) addHistory(q);
+  // Filter species
+  if (S.filterSpecies !== 'all') {
+    results = results.filter(e => e.species && e.species.includes(S.filterSpecies));
+  }
+  // Filter type
+  if (S.filterType !== 'all') {
+    results = results.filter(e => e.extractType === S.filterType);
+  }
+  html('dbp-count', `(${results.length})`);
+
+  // Species chips
+  const allSpecies = ['all','Poultry','Swine','Ruminants','Aquaculture','Rabbits','Companion Animals'];
+  html('speciesChips', allSpecies.map(s =>
+    `<div class="chip ${S.filterSpecies===s?'active':''}" onclick="setFilter('species','${s}')">${s==='all'?'All':s}</div>`
+  ).join(''));
+
+  // Type chips
+  const types = ['all','Essential Oil','Botanical Extract'];
+  html('typeChips', types.map(tp =>
+    `<div class="chip ${S.filterType===tp?'active':''}" onclick="setFilter('type','${tp}')">${tp==='all'?'All Types':tp}</div>`
+  ).join(''));
+
+  if (!results.length) {
+    html('dbList', `<div class="no-results"><span class="nr-icon">🌿</span>${t('noResults')}</div>`);
+    return;
+  }
+  html('dbList', results.map(r => entryCardHtml(r)).join(''));
+}
+
+function setFilter(type, val) {
+  if (type === 'species') S.filterSpecies = val;
+  else S.filterType = val;
+  renderDatabase(el('dbSearch') ? el('dbSearch').value : '');
+}
+
+function entryCardHtml(e) {
+  return `<div class="entry-card" onclick="showDetail(${e.id})">
+    <div class="eicon">${e.icon||'🌿'}</div>
+    <div class="einfo">
+      <div class="ename">${e.commonName}</div>
+      <div class="esci">${e.scientificName}</div>
+      <div class="ebadges">
+        ${euBadge(e.euStatus)}
+        ${fdaBadge(e.fdaStatus)}
+        <span class="badge badge-gold">${e.extractType}</span>
+      </div>
+    </div>
+    <div style="color:var(--text-dim);font-size:20px">›</div>
+  </div>`;
+}
+
+// ===== DETAIL VIEW =====
+function showDetail(id) {
+  const e = DB.extracts.find(x => x.id === id);
+  if (!e) return;
+  const refs = (e.references||[]).map(rid => {
+    const r = DB.references.find(x=>x.id===rid);
+    return r ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px">[${r.id}] ${r.title} (${r.year}) — <i>${r.source}</i></div>` : '';
+  }).join('');
+
+  html('detailContent', `
+    <div class="detail-header">
+      <div class="dh-icon">${e.icon||'🌿'}</div>
+      <div class="dh-info">
+        <div class="dh-name">${e.commonName}</div>
+        <div class="dh-sci">${e.scientificName}</div>
+        <div class="dh-badges">
+          ${euBadge(e.euStatus)}
+          ${fdaBadge(e.fdaStatus)}
+          <span class="badge badge-gold">${e.extractType}</span>
+          ${speciesBadges(e.species)}
+        </div>
+      </div>
+      <div class="no-print" style="display:flex;gap:8px;flex-shrink:0">
+        <button class="btn btn-outline btn-sm" onclick="navigate('calculator')">🧮 Calculate Dose</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Print</button>
+      </div>
+    </div>
+
+    <div class="d-grid">
+      <div class="d-sec">
+        <h4>💊 Active Compounds</h4>
+        <div class="compounds-list">${(e.activeCompounds||[]).map(c=>`<span class="cmp-tag">${c}</span>`).join('')}</div>
+      </div>
+      <div class="d-sec">
+        <h4>🔬 Mode of Action</h4>
+        <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.65">${e.modeOfAction||'—'}</p>
+      </div>
+      <div class="d-sec">
+        <h4>📊 Recommended Dosage</h4>
+        <div class="d-row"><span class="d-key">${t('feedDose')}</span><span class="d-val">${e.recommendedFeedDose.min}–${e.recommendedFeedDose.max} ${e.recommendedFeedDose.unit}</span></div>
+        <div class="d-row"><span class="d-key">${t('waterDose')}</span><span class="d-val">${e.recommendedWaterDose.min}–${e.recommendedWaterDose.max} ${e.recommendedWaterDose.unit}</span></div>
+      </div>
+      <div class="d-sec">
+        <h4>🌍 Regulatory Status</h4>
+        <div class="d-row"><span class="d-key">${t('euStatus')}</span><span class="d-val">${euBadge(e.euStatus)} ${e.euStatus.regulation||''}</span></div>
+        <div class="d-row"><span class="d-key">${e.euStatus.category||''}</span></div>
+        <div class="d-row"><span class="d-key">${t('fdaStatus')}</span><span class="d-val">${fdaBadge(e.fdaStatus)} ${e.fdaStatus.ref||''}</span></div>
+      </div>
+      <div class="d-sec">
+        <h4>🐾 Species &amp; Applications</h4>
+        <div class="d-row"><span class="d-key">${t('species')}</span><span class="d-val">${(e.species||[]).join(', ')}</span></div>
+        <div class="d-row"><span class="d-key">${t('application')}</span><span class="d-val" style="font-size:0.78rem;text-align:right">${(e.application||[]).join(', ')}</span></div>
+      </div>
+      <div class="d-sec">
+        <h4>📝 Notes</h4>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.65">${e.notes||'—'}</p>
+      </div>
+    </div>
+    ${refs ? `<div class="card" style="margin-top:14px"><div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--secondary);margin-bottom:10px">📚 ${t('references')}</div>${refs}</div>` : ''}
+  `);
+  navigate('detail');
+}
+
+// ===== COMPOUNDS PAGE =====
+function renderCompounds() {
+  html('compoundsGrid', DB.compounds.map(c => `
+    <div class="cmp-card">
+      <div class="cmp-name">${c.name}</div>
+      <div class="cmp-cas">CAS: ${c.cas} | MW: ${c.mw}</div>
+      <hr class="sep" style="margin:8px 0">
+      <div class="cmp-row"><span>Class</span><span>${c.class}</span></div>
+      <div class="cmp-row"><span>Primary Activity</span><span style="text-align:right;max-width:55%">${c.primaryActivity}</span></div>
+      <div class="cmp-row"><span>Typical Level</span><span>${c.typicalLevel}</span></div>
+      <hr class="sep" style="margin:8px 0">
+      <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.55">⚠️ ${c.safetyNotes}</div>
+    </div>
+  `).join(''));
+}
+
+// ===== CALCULATOR =====
+function populateCalcSelects() {
+  const opts = DB.extracts.map(e => `<option value="${e.id}">${e.commonName}</option>`).join('');
+  ['f-extract','w-extract'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.options.length <= 1) el.innerHTML = '<option value="">— Select extract —</option>' + opts;
+  });
+}
+
+function switchCalcTab(tab, btn) {
+  document.querySelectorAll('#page-calculator .tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-calculator .tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  el('calc-' + tab).classList.add('active');
+}
+
+function fillFeedFromExtract() {
+  const id = parseInt(el('f-extract').value);
+  if (!id) return;
+  const ext = DB.extracts.find(e => e.id === id);
+  if (ext) {
+    const mid = Math.round((ext.recommendedFeedDose.min + ext.recommendedFeedDose.max) / 2);
+    el('f-targetActive').value = mid;
+    calcFeed();
+  }
+}
+
+function fillWaterFromExtract() {
+  const id = parseInt(el('w-extract').value);
+  if (!id) return;
+  const ext = DB.extracts.find(e => e.id === id);
+  if (ext) {
+    const mid = Math.round((ext.recommendedWaterDose.min + ext.recommendedWaterDose.max) / 2);
+    el('w-targetConc').value = mid;
+    calcWater();
+  }
+}
+
+function calcFeed() {
+  const targetActive = parseFloat(el('f-targetActive').value) || 0;
+  const conc = parseFloat(el('f-conc').value) || 0;
+  const qty = parseFloat(el('f-qty').value) || 0;
+  const unit = el('f-unit').value;
+  if (!targetActive || !conc || !qty) return;
+
+  // Convert qty to kg
+  const qtyKg = unit === 'ton' ? qty * 1000 : qty;
+
+  // Inclusion rate: g product / kg feed
+  // targetActive mg/kg feed × (100 / conc%) / 1000 = g product/kg feed
+  const inclGperKg = targetActive * (100 / conc) / 1000;
+  const inclGperTon = inclGperKg * 1000;
+  const inclKgperTon = inclGperTon / 1000;
+  const totalProductG = inclGperKg * qtyKg;
+  const totalProductKg = totalProductG / 1000;
+  const activeDeliveredG = totalProductKg * (conc/100) * 1000;
+
+  const calc = {type:'feed', targetActive, conc, qty, unit, inclGperKg, inclGperTon, inclKgperTon, totalProductKg};
+  S.recentCalcs = [calc, ...S.recentCalcs].slice(0,5);
+  save('calcs', S.recentCalcs);
+
+  html('feedResult', `
+    <div style="font-size:0.85rem;font-weight:bold;color:var(--secondary);margin-bottom:14px">📊 Calculation Results</div>
+    <div class="formula-box">Formula: Inclusion (g/kg) = Active Dose (mg/kg) × 100 / Conc(%) / 1000\n= ${targetActive} × 100 / ${conc} / 1000 = ${inclGperKg.toFixed(4)} g/kg feed</div>
+    <div class="dose-display">
+      <div><div class="dose-number">${inclGperKg.toFixed(3)}</div><div class="dose-label">g product / kg feed</div></div>
+    </div>
+    <div class="dose-display">
+      <div><div class="dose-number">${inclGperTon.toFixed(2)}</div><div class="dose-label">g product / ton feed</div></div>
+    </div>
+    <div class="dose-display">
+      <div><div class="dose-number">${inclKgperTon.toFixed(4)}</div><div class="dose-label">kg product / ton feed</div></div>
+    </div>
+    <hr class="sep">
+    <div style="font-size:0.84rem;color:var(--text-muted)">For <b style="color:var(--text)">${qty} ${unit}</b> of feed:</div>
+    <div class="dose-display">
+      <div><div class="dose-number">${totalProductKg.toFixed(3)}</div><div class="dose-label">kg product required</div></div>
+      <div style="text-align:right"><div class="dose-number" style="font-size:1rem">${activeDeliveredG.toFixed(0)} g</div><div class="dose-label">active delivered</div></div>
+    </div>
+  `);
+}
+
+function calcWater() {
+  const targetConc = parseFloat(el('w-targetConc').value) || 0;
+  const conc = parseFloat(el('w-conc').value) || 0;
+  const vol = parseFloat(el('w-vol').value) || 0;
+  const unit = el('w-unit').value;
+  if (!targetConc || !conc || !vol) return;
+
+  // Convert vol to L
+  const volL = unit === 'm3' ? vol * 1000 : vol;
+
+  // mL product needed: targetConc mg/L × volL / (conc% × 10) 
+  // conc% × 10 = mg/mL
+  const mgPerMl = conc * 10;
+  const mlNeeded = (targetConc * volL) / mgPerMl;
+  const lNeeded = mlNeeded / 1000;
+  const activeDelivered = targetConc * volL;
+
+  html('waterResult', `
+    <div style="font-size:0.85rem;font-weight:bold;color:var(--secondary);margin-bottom:14px">💧 Calculation Results</div>
+    <div class="formula-box">Formula: Vol(mL) = Target(mg/L) × Water(L) / (Conc% × 10)\n= ${targetConc} × ${volL} / (${conc} × 10) = ${mlNeeded.toFixed(2)} mL</div>
+    <div class="dose-display">
+      <div><div class="dose-number">${mlNeeded.toFixed(2)}</div><div class="dose-label">mL product required</div></div>
+    </div>
+    <div class="dose-display">
+      <div><div class="dose-number">${lNeeded.toFixed(4)}</div><div class="dose-label">L product required</div></div>
+    </div>
+    <hr class="sep">
+    <div style="font-size:0.84rem;color:var(--text-muted)">For <b style="color:var(--text)">${vol} ${unit}</b> of water:</div>
+    <div class="dose-display">
+      <div><div class="dose-number">${mlNeeded.toFixed(2)}</div><div class="dose-label">mL product</div></div>
+      <div style="text-align:right"><div class="dose-number" style="font-size:1rem">${activeDelivered.toFixed(0)} mg</div><div class="dose-label">active delivered</div></div>
+    </div>
+  `);
+}
+
+// ===== EVALUATOR =====
+function populateEvalSelects() {
+  const compOpts = DB.compounds.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+  const ev = el('ev-compound');
+  if (ev && ev.options.length <= 1) ev.innerHTML = '<option value="">— Select compound —</option>' + compOpts;
+}
+
+function evaluateProduct() {
+  const name = el('ev-name').value || 'Unknown Product';
+  const compound = el('ev-compound').value || 'N/A';
+  const declared = parseFloat(el('ev-declared').value) || 0;
+  const recommended = parseFloat(el('ev-recommended').value) || 1;
+  const applied = parseFloat(el('ev-applied').value) || 0;
+  const species = el('ev-species').value;
+
+  // Active delivered by applied dose (g/ton = g/1000kg)
+  // applied g/ton × declared% × 10 = mg/kg feed of active
+  const activeDelivered = applied * (declared / 100) * 10; // mg/kg feed (applied g/ton / 1000 * declared/100 * 1000000/1000)
+  // Simpler: applied g/ton = applied/1000 g/kg. Active per kg = applied/1000 × declared/100 × 1000 mg = applied × declared / 100 mg/kg
+  const activeDeliveredMgKg = applied * (declared / 100);
+
+  const ratio = activeDeliveredMgKg / recommended;
+  const score = Math.min(100, Math.round(ratio * 100));
+
+  let status, statusClass, statusIcon, statusColor, recommendation;
+  if (ratio < 0.7) {
+    status = 'UNDER-DOSED'; statusClass = 'underdose'; statusIcon = '⬇️'; statusColor = '#f59e0b';
+    recommendation = `The product delivers only ${activeDeliveredMgKg.toFixed(1)} mg/kg active — ${Math.round(ratio*100)}% of the recommended ${recommended} mg/kg. Increase the inclusion rate or use a higher-concentration product.`;
+  } else if (ratio <= 1.4) {
+    status = 'OPTIMAL'; statusClass = 'optimal'; statusIcon = '✅'; statusColor = '#22c55e';
+    recommendation = `Excellent compliance. Active delivery of ${activeDeliveredMgKg.toFixed(1)} mg/kg is within the optimal therapeutic window (${Math.round(ratio*100)}% of target).`;
+  } else {
+    status = 'OVER-DOSED'; statusClass = 'overdose'; statusIcon = '⬆️'; statusColor = '#ef4444';
+    recommendation = `The product delivers ${activeDeliveredMgKg.toFixed(1)} mg/kg active — ${Math.round(ratio*100)}% of the recommended dose. Consider reducing inclusion rate to optimize cost and safety.`;
+  }
+
+  const progressWidth = Math.min(100, ratio * 100).toFixed(0);
+  const barColor = ratio < 0.7 ? '#f59e0b' : ratio <= 1.4 ? '#22c55e' : '#ef4444';
+
+  html('evalResult', `
+    <div class="card">
+      <div class="eval-score-box">
+        <div class="score-ring ${statusClass}">
+          <div class="score-num" style="color:${statusColor}">${Math.round(ratio*100)}%</div>
+          <div class="score-lbl" style="color:${statusColor}">${statusIcon}</div>
+        </div>
+        <div style="font-size:1.1rem;font-weight:bold;color:${statusColor};margin-bottom:6px">${status}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">Compliance Score</div>
+      </div>
+      <div class="prog-bar" style="margin:10px 0 18px">
+        <div class="prog-fill" style="width:${progressWidth}%;background:${barColor}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;font-size:0.82rem">
+        <div class="d-sec" style="padding:12px">
+          <div style="color:var(--text-muted);margin-bottom:4px">Product</div>
+          <div style="font-weight:bold">${name}</div>
+          <div style="color:var(--text-muted);margin-top:4px">Compound: ${compound}</div>
+        </div>
+        <div class="d-sec" style="padding:12px">
+          <div style="color:var(--text-muted);margin-bottom:4px">Species</div>
+          <div style="font-weight:bold">${species}</div>
+          <div style="color:var(--text-muted);margin-top:4px">${declared}% declared</div>
+        </div>
+        <div class="d-sec" style="padding:12px">
+          <div style="color:var(--text-muted);margin-bottom:4px">Active Delivered</div>
+          <div style="font-weight:bold;color:${statusColor};font-family:var(--font-mono)">${activeDeliveredMgKg.toFixed(1)} mg/kg</div>
+        </div>
+        <div class="d-sec" style="padding:12px">
+          <div style="color:var(--text-muted);margin-bottom:4px">Recommended</div>
+          <div style="font-weight:bold;font-family:var(--font-mono)">${recommended} mg/kg</div>
+        </div>
+      </div>
+      <div class="alert ${ratio < 0.7 ? 'alert-warning' : ratio <= 1.4 ? 'alert-success' : 'alert-danger'}">
+        <span>${statusIcon}</span>
+        <span>${recommendation}</span>
+      </div>
+      <div class="formula-box">Applied dose: ${applied} g/ton × ${declared}% = ${activeDeliveredMgKg.toFixed(1)} mg active/kg feed\nTarget: ${recommended} mg/kg | Ratio: ${ratio.toFixed(2)}×</div>
+    </div>
+  `);
+}
+
+function saveEvaluation() {
+  const ev = {
+    name: el('ev-name').value,
+    compound: el('ev-compound').value,
+    declared: el('ev-declared').value,
+    recommended: el('ev-recommended').value,
+    applied: el('ev-applied').value,
+    species: el('ev-species').value,
+    date: new Date().toLocaleDateString()
+  };
+  S.savedProducts = [ev, ...S.savedProducts].slice(0,20);
+  save('saved', S.savedProducts);
+  alert('✅ Evaluation saved successfully!');
+}
+
+// ===== REGULATIONS =====
+function renderRegulations() {
+  html('regsContent', `
+    <div class="reg-card">
+      <h3>🇪🇺 European Union — Feed Additives Regulation</h3>
+      <p>The European Union regulates feed additives under <strong>Regulation (EC) No 1831/2003</strong>, which establishes procedures for the authorisation and use of feed additives for all animal species. Essential oils and botanical extracts are authorized primarily as <em>sensory additives</em> or <em>antioxidants</em>.</p>
+      <ul>
+        <li><strong>Category 2a:</strong> Sensory additives — flavourings, including essential oils and botanical extracts</li>
+        <li><strong>Category 3:</strong> Nutritional additives — vitamins, amino acids, trace elements</li>
+        <li><strong>Category 4:</strong> Zootechnical additives — gut flora stabilisers, digestibility enhancers</li>
+        <li>EFSA evaluates safety and efficacy before authorization is granted</li>
+        <li>Each authorization specifies: species, maximum/minimum doses, withdrawal periods, special conditions</li>
+      </ul>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a href="https://ec.europa.eu/food/safety/animal-feed/feed-additives_en" target="_blank" class="btn btn-outline btn-sm">🌐 EU Feed Additives Register</a>
+        <a href="https://www.efsa.europa.eu/en/topics/topic/feed-additives" target="_blank" class="btn btn-ghost btn-sm">EFSA Topic: Feed Additives</a>
+      </div>
+    </div>
+
+    <div class="reg-card">
+      <h3>🇪🇺 EFSA — European Food Safety Authority</h3>
+      <p>EFSA's Panel on Additives and Products or Substances used in Animal Feed (FEEDAP) evaluates:</p>
+      <ul>
+        <li>Safety for the target animal and consumer</li>
+        <li>Safety for the user (worker) and the environment</li>
+        <li>Efficacy for the intended use</li>
+        <li>Proposed Maximum Residue Levels (MRLs) in edible tissues</li>
+      </ul>
+      <p>EFSA Scientific Opinions are published in the EFSA Journal and form the basis for European Commission decisions on authorization.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a href="https://www.efsa.europa.eu" target="_blank" class="btn btn-outline btn-sm">🌐 EFSA Website</a>
+        <a href="https://www.efsa.europa.eu/en/search/node/essential%20oil%20feed%20additive" target="_blank" class="btn btn-ghost btn-sm">Search EFSA Opinions</a>
+      </div>
+    </div>
+
+    <div class="reg-card">
+      <h3>🇺🇸 FDA — Food and Drug Administration (USA)</h3>
+      <p>In the United States, feed additives and ingredients are regulated under <strong>21 CFR (Code of Federal Regulations)</strong>. Essential oils and botanical extracts are commonly recognized under:</p>
+      <ul>
+        <li><strong>GRAS (Generally Recognized as Safe)</strong> — 21 CFR 182 &amp; 184: Direct additives generally recognized as safe</li>
+        <li><strong>21 CFR 172.510:</strong> Natural flavoring substances and natural substances used in conjunction with flavors</li>
+        <li><strong>21 CFR 184.1257:</strong> Clove and its derivatives (Eugenol as GRAS)</li>
+        <li>The FDA Center for Veterinary Medicine (CVM) oversees animal feed additives</li>
+        <li>New Animal Drug Applications (NADA) required for drugs; GRAS affirmation for food-grade additives</li>
+      </ul>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a href="https://www.fda.gov/animal-veterinary/products/animal-food-feeds/generally-recognized-safe-gras-notification-program-animal-food" target="_blank" class="btn btn-outline btn-sm">🌐 FDA GRAS Program</a>
+        <a href="https://www.fda.gov/animal-veterinary" target="_blank" class="btn btn-ghost btn-sm">FDA Center for Veterinary Medicine</a>
+      </div>
+    </div>
+
+    <div class="reg-card">
+      <h3>📋 GRAS — Generally Recognized as Safe</h3>
+      <p>The GRAS designation under 21 CFR 182 and 184 allows substances to be used in animal food without pre-market approval if:</p>
+      <ul>
+        <li>The substance is generally recognized as safe by qualified experts based on scientific procedures</li>
+        <li>Or has a history of safe use in food prior to January 1, 1958</li>
+        <li>Manufacturers may submit a GRAS Notice to the FDA for review (voluntary)</li>
+        <li>Self-affirmation of GRAS status is legally permissible but carries liability risk</li>
+      </ul>
+      <div class="alert alert-info" style="margin-top:12px">
+        <span>ℹ️</span>
+        <span>Most essential oils listed in 21 CFR 182.20 are GRAS as flavoring agents in human food. Their use in animal feed requires additional regulatory consideration under the Animal Food GRAS framework.</span>
+      </div>
+    </div>
+
+    <div class="reg-card">
+      <h3>🌍 International Standards (Codex Alimentarius)</h3>
+      <p>The Codex Alimentarius Commission (FAO/WHO) sets international food safety standards referenced by many non-EU/US regulatory bodies.</p>
+      <ul>
+        <li>Codex Committee on Food Additives (CCFA) regulates direct food additives</li>
+        <li>Feed additive standards harmonized through FAO's AGNS division</li>
+        <li>Maximum Residue Limits (MRLs) in the Codex MRL database inform global trade</li>
+      </ul>
+      <div style="margin-top:12px">
+        <a href="https://www.fao.org/fao-who-codexalimentarius/en/" target="_blank" class="btn btn-ghost btn-sm">🌐 Codex Alimentarius</a>
+      </div>
+    </div>
+  `);
+}
+
+// ===== REFERENCES =====
+function renderReferences(q) {
+  let refs = q && q.length > 1
+    ? DB.references.filter(r =>
+        r.title.toLowerCase().includes(q.toLowerCase()) ||
+        r.source.toLowerCase().includes(q.toLowerCase()) ||
+        r.category.toLowerCase().includes(q.toLowerCase()) ||
+        String(r.year).includes(q)
+      )
+    : [...DB.references];
+
+  html('refsTbody', refs.map(r => `
+    <tr>
+      <td style="max-width:360px;font-size:0.82rem">${r.title}</td>
+      <td><span class="badge badge-teal">${r.year}</span></td>
+      <td style="font-style:italic;font-size:0.8rem">${r.source}</td>
+      <td><span class="badge badge-gold">${r.category}</span></td>
+      <td><a href="${r.url}" target="_blank" style="font-size:0.78rem;font-family:var(--font-mono)" title="${r.doi}">View →</a></td>
+    </tr>
+  `).join('') || `<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted)">${t('noResults')}</td></tr>`);
+}
+
+// ===== REPORTS =====
+function renderReports() {
+  const opts = DB.extracts.map(e => `<option value="${e.id}">${e.commonName}</option>`).join('');
+  const rptEl = el('rpt-extract');
+  if (rptEl && rptEl.options.length === 0) rptEl.innerHTML = opts;
+}
+
+function generateReport() {
+  const extId = parseInt(el('rpt-extract').value);
+  const ext = DB.extracts.find(e => e.id === extId);
+  if (!ext) return;
+  const species = el('rpt-species').value;
+  const feedDose = el('rpt-feedDose').value;
+  const waterDose = el('rpt-waterDose').value;
+  const notes = el('rpt-notes').value;
+  const date = new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric'});
+
+  const refs = (ext.references||[]).map(rid => {
+    const r = DB.references.find(x => x.id === rid);
+    return r ? `<div style="font-size:0.78rem;margin-bottom:3px">[${r.id}] ${r.title} (${r.year}). ${r.source}. DOI: ${r.doi}</div>` : '';
+  }).join('');
+
+  html('reportPreview', `
+    <div class="report-preview" id="printableReport">
+      <div class="rpt-header">
+        <div class="rpt-logo">🌿</div>
+        <div class="rpt-title">Elnagmy Phyto Platform</div>
+        <div class="rpt-subtitle">Scientific Decision Support Report | Generated: ${date}</div>
+      </div>
+
+      <div class="rpt-section">
+        <h4>🌿 Extract Profile</h4>
+        <div class="rpt-row"><span>Common Name</span><span><b>${ext.commonName}</b></span></div>
+        <div class="rpt-row"><span>Scientific Name</span><span><i>${ext.scientificName}</i></span></div>
+        <div class="rpt-row"><span>Extract Type</span><span>${ext.extractType}</span></div>
+        <div class="rpt-row"><span>Active Compounds</span><span>${(ext.activeCompounds||[]).join('; ')}</span></div>
+      </div>
+
+      <div class="rpt-section">
+        <h4>🐾 Target Application</h4>
+        <div class="rpt-row"><span>Target Species</span><span><b>${species}</b></span></div>
+        <div class="rpt-row"><span>Application Type</span><span>${(ext.application||[]).join(', ')}</span></div>
+      </div>
+
+      <div class="rpt-section">
+        <h4>📊 Dosage Recommendations</h4>
+        <div class="rpt-row"><span>Scientific Feed Dose Range</span><span>${ext.recommendedFeedDose.min}–${ext.recommendedFeedDose.max} ${ext.recommendedFeedDose.unit}</span></div>
+        <div class="rpt-row"><span>Scientific Water Dose Range</span><span>${ext.recommendedWaterDose.min}–${ext.recommendedWaterDose.max} ${ext.recommendedWaterDose.unit}</span></div>
+        <div class="rpt-row"><span>Calculated Feed Dose</span><span><b>${feedDose} g/ton feed</b></span></div>
+        <div class="rpt-row"><span>Calculated Water Dose</span><span><b>${waterDose} mL/L water</b></span></div>
+      </div>
+
+      <div class="rpt-section">
+        <h4>🌍 Regulatory Status</h4>
+        <div class="rpt-row"><span>EU Status</span><span>${ext.euStatus.status} — ${ext.euStatus.regulation||''} (${ext.euStatus.category||''})</span></div>
+        <div class="rpt-row"><span>FDA / USA Status</span><span>${ext.fdaStatus.status} — ${ext.fdaStatus.ref||''}</span></div>
+      </div>
+
+      <div class="rpt-section">
+        <h4>🔬 Mode of Action</h4>
+        <p style="font-size:0.84rem;line-height:1.65">${ext.modeOfAction}</p>
+      </div>
+
+      ${notes ? `<div class="rpt-section"><h4>📝 Field / Clinical Notes</h4><p style="font-size:0.84rem;line-height:1.65">${notes}</p></div>` : ''}
+
+      ${refs ? `<div class="rpt-section"><h4>📚 Scientific References</h4>${refs}</div>` : ''}
+
+      <div class="rpt-footer">
+        <div>Elnagmy Phyto Platform v1.0 — Scientific Decision Support Platform</div>
+        <div style="margin-top:4px">This report is for scientific reference only. Always consult a veterinary nutritionist for clinical decisions.</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap" class="no-print">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  `);
+}
+
+// ===== INIT =====
+function init() {
+  // Apply saved theme
+  document.documentElement.setAttribute('data-theme', S.theme);
+  el('themeBtn').innerHTML = S.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+
+  // Apply saved lang
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  applyI18n();
+
+  // Render initial page
+  renderDashboard();
+  renderReferences('');
+  renderRegulations();
+
+  // Auto-calculate on load
+  setTimeout(() => {
+    populateCalcSelects();
+    populateEvalSelects();
+    renderCompounds();
+  }, 100);
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
